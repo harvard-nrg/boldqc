@@ -4,7 +4,7 @@
   "description": "Run BOLDQC on a MR Session",
   "version": "1.0.0",
   "schema-version": "1.0",
-  "image": "neuroinformatics/boldqc:0.0.1",
+  "image": "ghcr.io/harvard-nrg/boldqc:latest",
   "type": "docker",
   "working-directory": "/sw/apps/boldqc/",
   "command-line": "-v tandem #SESSION_LABEL# #RUN# --bids-dir /bids --artifacts-dir /artifacts",
