@@ -1,4 +1,6 @@
-FROM rockylinux:8
+FROM rockylinux/rockylinux:8
+
+RUN dnf clean all
 
 # upgrade certificates
 RUN dnf upgrade -y ca-certificates
@@ -10,11 +12,9 @@ RUN dnf install -y git vim
 RUN dnf install -y python3.12
 
 # set python to python3
-RUN alternatives --set python /usr/bin/python3.12
+RUN alternatives --set python /usr/bin/python3.12 && \
+    alternatives --set python3 /usr/bin/python3.12
 RUN python3 -m ensurepip --default-pip
-
-# install pipenv
-RUN pip install "certifi>=2026.10.19" "pip>=26.2.2"
 
 # install fsl
 ARG FSL_PREFIX="/sw/apps/fsl/"
@@ -31,6 +31,7 @@ RUN mkdir -p "${BQC_PREFIX}"
 COPY . "${BQC_PREFIX}"
 WORKDIR "${BQC_PREFIX}"
 RUN python3 -m venv .venv
+RUN .venv/bin/pip install "certifi>=2026.10.19" "pip>=26.2.2"
 RUN .venv/bin/pip install .
 
 # install dcm2niix

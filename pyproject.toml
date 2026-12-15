@@ -8,10 +8,10 @@ version = "v0.7.1-1"
 dependencies = [
     "selfie",
     "executors",
-    "yaxil >= 0.10.0",
+    "yaxil",
     "matplotlib",
-    "nibabel ~= 4.0.0",
-    "numpy < 2.0",
+    "nibabel",
+    "numpy",
     "scipy"
 ]
 requires-python = ">= 3.6.8"
