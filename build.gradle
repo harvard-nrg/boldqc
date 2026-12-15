@@ -8,7 +8,6 @@ buildscript {
     repositories {
         mavenLocal()
         mavenCentral()
-        jcenter()
         gradlePluginPortal()
         maven { url "https://nrgxnat.jfrog.io/nrgxnat/libs-release" }
         maven { url "https://nrgxnat.jfrog.io/nrgxnat/libs-snapshot" }
@@ -30,7 +29,6 @@ apply plugin: "io.spring.dependency-management"
 
 repositories {
     mavenLocal()
-    jcenter()
     mavenCentral()
     maven { url "https://nrgxnat.jfrog.io/nrgxnat/libs-release" }
     maven { url "https://nrgxnat.jfrog.io/nrgxnat/libs-snapshot" }
@@ -41,6 +39,17 @@ targetCompatibility = 1.8
 
 dependencyManagement.imports {
     mavenBom "org.nrg:parent:${vXnat}"
+}
+
+configurations.all {
+    // Sun-licensed artifacts that were only ever hosted on jcenter, which JFrog shut down
+    // in 2021. Their POMs are on Maven Central but the jars never were, so resolution fails
+    // with "Could not find ...jar". Both arrive transitively via torque:torque:3.3 (through
+    // org.nrg.xdat:core and turbine) and neither is needed to compile this plugin:
+    // jdbc-stdext is the JDBC 2.0 Optional Package, superseded by javax.sql in the JDK since
+    // Java 1.4, and JTA is supplied by the servlet container at runtime.
+    exclude group: "javax.sql", module: "jdbc-stdext"
+    exclude group: "javax.transaction", module: "jta"
 }
 
 dependencies {
