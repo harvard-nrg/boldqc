@@ -30,20 +30,23 @@ def do(args):
     os.environ['XNAT_USER'] = auth.username
     os.environ['XNAT_PASS'] = auth.password
 
-    # query BOLD scans
+    # query BOLD scans, refusing any scan whose scan type does not match
     with yaxil.session(auth) as ses:
-        scans = col.defaultdict(dict)
-        subject_label = None
-        run = 0
-        for scan in ses.scans(label=args.label, project=args.project):
-            subject_label = scan['subject_label']
-            scan_id = scan['id']
-            scan_type = scan['type']
-            if scan_type == 'BOLD':
-                run += 1
-                scans[run]['bold'] = scan_id
+        scans,refused,subject_label = boldqc.cli.get.query_bold(ses, args)
 
-        logger.info(json.dumps(scans, indent=2))
+        # a refused scan type is not an error, there is just no work to do
+        if boldqc.cli.get.refused_scan(
+            args.scan,
+            refused,
+            boldqc.cli.get.pattern(args)
+        ):
+            logger.info(
+                'skipping scan %s of session %s, nothing will be downloaded '
+                'or processed, exiting without error',
+                args.scan,
+                args.label
+            )
+            return
 
         # resolve --run to a scan number, or --scan to an ordinal run number
         run, scan_id = boldqc.cli.get.resolve(
