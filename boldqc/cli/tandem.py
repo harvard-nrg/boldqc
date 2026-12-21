@@ -30,36 +30,45 @@ def do(args):
     os.environ['XNAT_USER'] = auth.username
     os.environ['XNAT_PASS'] = auth.password
 
-    # query BOLD scans
+    # query BOLD scans, refusing any scan whose scan type does not match
     with yaxil.session(auth) as ses:
-        scans = col.defaultdict(dict)
-        run = 0
-        for scan in ses.scans(label=args.label, project=args.project):
-            scan_id = scan['id']
-            scan_type = scan['type']
-            if scan_type == 'BOLD':
-                run += 1
-                scans[run]['bold'] = scan_id
+        scans,refused,subject_label = boldqc.cli.get.query_bold(ses, args)
 
-        subject_label = scan['subject_label']
-        logger.info(json.dumps(scans, indent=2))
-
-        for run,scansr in scans.items():
-            if run != args.run:
-                continue
-            logger.info('getting bold run=%s, scan=%s', run, scansr['bold'])
-            boldqc.cli.get.get_bold(
-                args,
-                ses._auth,
-                run,
-                scansr['bold'],
-                verbose=args.verbose
+        # a refused scan type is not an error, there is just no work to do
+        if boldqc.cli.get.refused_scan(
+            args.scan,
+            refused,
+            boldqc.cli.get.pattern(args)
+        ):
+            logger.info(
+                'skipping scan %s of session %s, nothing will be downloaded '
+                'or processed, exiting without error',
+                args.scan,
+                args.label
             )
-            args.run = int(run)
-            bids_ses_label = yaxil.bids.legal.sub('', args.label)
-            bids_sub_label = yaxil.bids.legal.sub('', subject_label)
-            args.sub = bids_sub_label
-            args.ses = bids_ses_label
-            logger.debug(f'sub=sub-{args.sub}, ses=ses-{args.ses}')
-            args.jsession = ses._auth.cookie['JSESSIONID']
-            boldqc.cli.process.do(args)
+            return
+
+        # resolve --run to a scan number, or --scan to an ordinal run number
+        run, scan_id = boldqc.cli.get.resolve(
+            scans,
+            run=args.run,
+            scan=args.scan
+        )
+        args.run = run
+        args.scan = scan_id
+
+        logger.info('getting bold run=%s, scan=%s', run, scan_id)
+        boldqc.cli.get.get_bold(
+            args,
+            ses._auth,
+            run,
+            scan_id,
+            verbose=args.verbose
+        )
+        bids_ses_label = yaxil.bids.legal.sub('', args.label)
+        bids_sub_label = yaxil.bids.legal.sub('', subject_label)
+        args.sub = bids_sub_label
+        args.ses = bids_ses_label
+        logger.debug(f'sub=sub-{args.sub}, ses=ses-{args.ses}')
+        args.jsession = ses._auth.cookie['JSESSIONID']
+        boldqc.cli.process.do(args)

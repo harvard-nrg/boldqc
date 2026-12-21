@@ -24,6 +24,14 @@ def main():
         help='XNAT Project name')
     parser_get.add_argument('--bids-dir', required=True,
         help='Output BIDS directory')
+    parser_get.add_argument('--scan-type-pattern', default=cli.get.SCAN_TYPE_PATTERN,
+        help='Refuse any scan whose XNAT scan type does not match this '
+             f'regular expression (default: {cli.get.SCAN_TYPE_PATTERN})')
+    group_get = parser_get.add_mutually_exclusive_group()
+    group_get.add_argument('--run', type=int,
+        help='Ordinal BOLD run number (the XNAT scan number is resolved)')
+    group_get.add_argument('--scan',
+        help='XNAT scan number (the ordinal BOLD run number is resolved)')
     parser_get.add_argument('--xnat-alias',
         help='YAXIL authentication alias')
     parser_get.add_argument('--xnat-host',
@@ -76,8 +84,14 @@ def main():
         help='XNAT Project name')
     parser_tandem.add_argument('--bids-dir', required=True,
         help='Output BIDS directory')
-    parser_tandem.add_argument('--run', default=1, type=int,
-        help='BIDS run')
+    parser_tandem.add_argument('--scan-type-pattern', default=cli.get.SCAN_TYPE_PATTERN,
+        help='Refuse any scan whose XNAT scan type does not match this '
+             f'regular expression (default: {cli.get.SCAN_TYPE_PATTERN})')
+    group_tandem = parser_tandem.add_mutually_exclusive_group(required=True)
+    group_tandem.add_argument('--run', type=int,
+        help='Ordinal BOLD run number (the XNAT scan number is resolved)')
+    group_tandem.add_argument('--scan',
+        help='XNAT scan number (the ordinal BOLD run number is resolved)')
     parser_tandem.add_argument('--partition', default='default',
         help='Job scheduler partition')
     parser_tandem.add_argument('--scheduler', default='local',

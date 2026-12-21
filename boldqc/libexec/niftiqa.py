@@ -1302,7 +1302,7 @@ class NeuroImage(NeuroImageFileBase):
                 raise Exception('ERROR: Cannot get Nifti1Image object without filename')
             self.set_image(nibabel.load(self.get_filename()))
             if self._skip:
-                self._raw_data = self._nimg.get_data()[:,:,:,self._skip:]
+                self._raw_data = self._nimg.get_fdata()[:,:,:,self._skip:]
             else:
                 self._raw_data = self._nimg.get_data()
         return self._nimg
@@ -1322,7 +1322,7 @@ class NeuroImage(NeuroImageFileBase):
             if self._nimg is None:
                 self.get_image()
             else:
-                self._raw_data = self._nimg.get_data()
+                self._raw_data = self._nimg.get_fdata()
         return self._raw_data
 
     def get_masked_data(self):
@@ -1544,46 +1544,10 @@ class NeuroImage(NeuroImageFileBase):
         plt.title("Mean Slice Intensity", size=12)
         plt.ylabel("Signal Intensity", size=10)
         plt.xlabel("Volumes / Time Points (N)", size=10)
-        plt.setp(list(plt.axes().spines.values()), color='#AAAAAA')
+        plt.setp(list(plt.gca().spines.values()), color='#AAAAAA')
         plt.tick_params(axis='both', which='major', color="#AAAAAA", labelsize=8)
         plt.savefig(filename, format=format, transparent=False, bbox_inches='tight')
 
-        '''
-        ## --- customize plot
-        figure = Figure()
-        canvas = FigureCanvas(figure)
-        axis = figure.add_subplot(111)
-        axis.set_title("Mean Slice Intensity",fontsize=12)
-        axis.plot(numpy.rot90(slice_intensity_means[:,1:]-1), antialiased=True, linewidth=0.5)
-        axis.set_xlabel("Volumes / Time Points (N)",fontsize=10)
-        axis.set_ylabel("Signal Intensity",fontsize=10)
-        axis.set_xlim(0,slice_intensity_means.shape[1] - 1)
-
-        ## --- get min and max, ignoring NaNs
-        slice_intensity_means_min=numpy.nanmin(slice_intensity_means)
-        slice_intensity_means_max=numpy.nanmax(slice_intensity_means)
-
-        if autoscale:
-            axis.set_ylim(slice_intensity_means_min,slice_intensity_means_max)
-        else:
-            if slice_intensity_means_max > 1000:
-                ax_max = slice_intensity_means_max
-            else:
-                ax_max = 1000
-            if slice_intensity_means_min < 100:
-                ax_min = slice_intensity_means_min
-            else:
-                ax_min = 100
-            axis.set_ylim(ax_min,ax_max)
-        axis.grid(True,color='#CCCCCC',linewidth=1)
-        for spine in axis.spines.values():
-            spine.set_color('#AAAAAA')
-        for tick in axis.xaxis.get_major_ticks() + axis.yaxis.get_major_ticks():
-            tick.tick1line.set_mec('#AAAAAA')
-            tick.tick2line.set_mec('#AAAAAA')
-            tick.label1.set_fontsize(8)
-        figure.savefig(filename,format=format,transparent=transparent,bbox_inches='tight')
-        '''
         return self
 
     def get_stackcheck_report_text(self,apply_mask=True,lower_threshold_to_zero=None,extended=False):

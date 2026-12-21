@@ -4,3 +4,9 @@ __pycache__
 *.pyc
 *.egg-info
 docs/build
+.pytest_cache
+
+# validation harness scratch space. never commit imaging data.
+output/
+report.json
+report.yaml

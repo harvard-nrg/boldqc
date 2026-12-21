@@ -119,7 +119,7 @@ def mosaic(inp, output, xy, win=None):
     if xy[1]:
         nth_vox = math.ceil(float(z) / (xy[0] * xy[1]))
     # read the image data payload
-    niid = nii.get_data()
+    niid = nii.get_fdata()
     niid_min, niid_max = niid.min(), niid.max()
     logger.debug('image=%s, min=%s, max=%s', inp, niid_min, niid_max)
     # the order of arguments is important
@@ -156,6 +156,7 @@ def niftiqa(niifile, output_dir, skip=4, mask_threshold=150.0, exe=NIFTIQA_CORE)
         '--output-dir', output_dir, 
         niifile
     ]
+    logger.info(sp.list2cmdline(com))
     sp.check_output(com)
 
 def splitext(f):
