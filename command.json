@@ -1,13 +1,13 @@
 {
-  "name": "boldqc-session",
-  "label": "boldqc-session",
-  "description": "Run BOLDQC on a MR Session",
+  "name": "boldqc-scan",
+  "label": "boldqc-scan",
+  "description": "Run BOLDQC on a MR Scan",
   "version": "1.0.0",
   "schema-version": "1.0",
   "image": "ghcr.io/harvard-nrg/boldqc:latest",
   "type": "docker",
   "working-directory": "/sw/apps/boldqc/",
-  "command-line": "-v tandem #SESSION_LABEL# #RUN# --bids-dir /bids --artifacts-dir /artifacts",
+  "command-line": "-v tandem #SESSION_LABEL# #SCAN# #PROJECT# --bids-dir /bids --artifacts-dir /artifacts",
   "override-entrypoint": false,
   "mounts": [
     {
@@ -25,38 +25,31 @@
   "ports": {},
   "inputs": [
     {
-      "name": "run",
-      "label": null,
-      "description": "Run number",
-      "type": "string",
-      "matcher": null,
-      "default-value": "1",
-      "required": true,
-      "replacement-key": "#RUN#",
-      "sensitive": null,
-      "command-line-flag": "--run",
-      "command-line-separator": null,
-      "true-value": null,
-      "false-value": null,
-      "select-values": [],
-      "multiple-delimiter": null
-    },
-    {
       "name": "session_label",
-      "label": null,
       "description": "Label of the session",
       "type": "string",
-      "matcher": null,
-      "default-value": null,
       "required": true,
       "replacement-key": "#SESSION_LABEL#",
-      "sensitive": null,
       "command-line-flag": "--label",
-      "command-line-separator": null,
-      "true-value": null,
-      "false-value": null,
-      "select-values": [],
-      "multiple-delimiter": null
+      "select-values": []
+    },
+    {
+      "name": "scan",
+      "description": "Scan number",
+      "type": "string",
+      "required": true,
+      "replacement-key": "#SCAN#",
+      "command-line-flag": "--scan",
+      "select-values": []
+    },
+    {
+      "name": "project",
+      "description": "XNAT project ID",
+      "type": "string",
+      "required": true,
+      "replacement-key": "#PROJECT#",
+      "command-line-flag": "--project",
+      "select-values": []
     }
   ],
   "outputs": [
@@ -79,75 +72,81 @@
   ],
   "xnat": [
     {
-      "name": "boldqc-session",
-      "label": "boldqc-session",
-      "description": "Run BOLDQC on a MR Session",
+      "name": "boldqc-scan",
+      "label": "boldqc-scan",
+      "description": "Run BOLDQC on a MR Scan",
       "contexts": [
-        "xnat:imageSessionData"
+        "xnat:mrScanData"
       ],
       "external-inputs": [
         {
-          "name": "session",
-          "label": null,
-          "description": "Input session",
-          "type": "Session",
-          "matcher": null,
-          "default-value": null,
+          "name": "scan",
+          "description": "Input scan",
+          "type": "Scan",
           "required": true,
-          "replacement-key": null,
-          "sensitive": null,
-          "provides-value-for-command-input": null,
-          "provides-files-for-command-mount": "sessiondir",
-          "via-setup-command": null,
-          "user-settable": null,
           "load-children": true
         }
       ],
       "derived-inputs": [
         {
+          "name": "session",
+          "description": "The scan's parent session",
+          "type": "Session",
+          "required": true,
+          "provides-files-for-command-mount": "sessiondir",
+          "load-children": true,
+          "derived-from-wrapper-input": "scan",
+          "multiple": false
+        },
+        {
           "name": "session-label",
-          "label": null,
           "description": "The session's label",
           "type": "string",
-          "matcher": null,
-          "default-value": null,
           "required": true,
-          "replacement-key": null,
-          "sensitive": null,
           "provides-value-for-command-input": "session_label",
-          "provides-files-for-command-mount": null,
-          "user-settable": null,
-          "load-children": true,
+          "load-children": false,
           "derived-from-wrapper-input": "session",
           "derived-from-xnat-object-property": "label",
-          "via-setup-command": null,
-          "multiple": false,
-          "parser": null
+          "multiple": false
+        },
+        {
+          "name": "scan-id",
+          "description": "The scan's ID",
+          "type": "string",
+          "required": true,
+          "provides-value-for-command-input": "scan",
+          "load-children": false,
+          "derived-from-wrapper-input": "scan",
+          "derived-from-xnat-object-property": "id",
+          "multiple": false
+        },
+        {
+          "name": "project-id",
+          "description": "The project the scan belongs to",
+          "type": "string",
+          "required": true,
+          "provides-value-for-command-input": "project",
+          "load-children": false,
+          "derived-from-wrapper-input": "scan",
+          "derived-from-xnat-object-property": "project-id",
+          "multiple": false
         }
       ],
       "output-handlers": [
         {
           "name": "assessor",
           "accepts-command-output": "assessor",
-          "via-wrapup-command": null,
           "as-a-child-of": "session",
           "type": "Assessor",
           "label": "boldqc-assessor",
-          "format": null,
-          "description": null,
-          "content": null,
           "tags": []
         },
         {
           "name": "resources",
           "accepts-command-output": "resources",
-          "via-wrapup-command": null,
           "as-a-child-of": "assessor",
           "type": "Resource",
           "label": "boldqc-resource",
-          "format": null,
-          "description": null,
-          "content": null,
           "tags": []
         }
       ]
@@ -155,5 +154,7 @@
   ],
   "container-labels": {},
   "generic-resources": {},
-  "ulimits": {}
+  "ulimits": {},
+  "secrets": [],
+  "visibility": "public"
 }
